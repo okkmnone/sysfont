@@ -1,0 +1,12 @@
+[package]
+name = "sysfont"
+version = "0.1.0"
+edition = "2024"
+categories = ["gui"]
+description = "A tiny crate related to system fonts."
+exclude = ["Justfile"]
+keywords = ["font", "system-font"]
+license = "MIT"
+repository = "https://github.com/okkmnone/sysfont"
+
+[dependencies]
