@@ -1,14 +1,14 @@
 #![cfg_attr(false, no_std)]
 #![forbid(unsafe_code)]
-#![deny(missing_docs)]
+#![deny(clippy::unwrap_used)]
 #![warn(clippy::pedantic)]
+#![warn(missing_docs)]
 #![warn(unused_imports)]
 
 //! A tiny crate related to system fonts.
 
 /// Obtain the path to a potentially usable system font.
-#[must_use]
-pub fn system_font_path() -> Option<&'static str> {
+pub fn system_font_path(cjk: bool) -> Option<&'static str> {
     const CJK_CANDIDATES: &[&str] = &[
         // Android
         r"/system/fonts/DroidSansFallback.ttf",
@@ -29,11 +29,10 @@ pub fn system_font_path() -> Option<&'static str> {
         // Windows
         r"C:\Windows\Fonts\msyh.ttc",
         r"C:\Windows\Fonts\msyh.ttf",
-        r"C:\Windows\Fonts\msyhbd.ttf",
+        r"C:\Windows\Fonts\msyhbd.ttc",
         r"C:\Windows\Fonts\simhei.ttf",
         r"C:\Windows\Fonts\simkai.ttf",
         r"C:\Windows\Fonts\simsun.ttc",
-        r"C:\Windows\Fonts\simsun.ttf",
     ];
 
     const FALLBACK_CANDIDATES: &[&str] = &[
@@ -60,8 +59,9 @@ pub fn system_font_path() -> Option<&'static str> {
         r"C:\Windows\Fonts\segoeui.ttf",
     ];
 
-    CJK_CANDIDATES
-        .iter()
+    cjk.then(|| CJK_CANDIDATES.iter())
+        .into_iter()
+        .flatten()
         .chain(FALLBACK_CANDIDATES)
         .copied()
         .find(|p| std::path::Path::new(p).exists())
